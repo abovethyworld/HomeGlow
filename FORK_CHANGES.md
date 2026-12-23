@@ -22,49 +22,6 @@ for this household say so and carry no upstream idea.
 
 **Upstream idea:** ship the plugin as-is; the queue protocol is the whole contract (`req:` / `done:` / `del:` keys in the plugin's own storage). If HomeGlow ever grows an official agent or webhook surface, the bridge moves behind it and the plugin does not change.
 
-### Apple calendar writing: iCloud sources can create, edit, and delete events — 2026-10-30
-
-- What: Apple (CalDAV) sources reach parity with Google in the event
-  editor. The source event routes (POST/PATCH/DELETE
-  /api/calendar-sources/:id/events) dispatch on source type instead of
-  refusing non-Google sources. For Apple sources, a CalDAV write side
-  beside the read path (server/services/appleCalDAV.js) creates an
-  event by PUTting a new .ics resource with a fresh UUID and
-  If-None-Match: *, and edits or deletes by first locating the event's
-  resource and etag with the same time-range REPORT sync uses,
-  matching the UID client-side, then PUT or DELETE with If-Match.
-  After a write the source syncs, exactly like the Google path, so
-  the cache stays the read model. Scope is whole events: title,
-  description, location, all-day or timed, plus an optional simple
-  RRULE (such as FREQ=YEARLY) at the API level; no per-instance
-  exceptions on recurring events. The editor treats Google and Apple
-  sources as writable; the Google event color picker stays
-  Google-only. Built in this fork and shipped on main (the Apple CalDAV writing
-  commit) with the full suites green (server 705 tests, client 902,
-  including 13 new write-path tests against a mocked CalDAV server). A live test
-  against a throwaway iCloud calendar comes before it runs against a
-  real calendar here.
-- Why: a family on iCloud could see its calendar on the board but
-  never add to it from the board. Holidays and birthdays were the
-  standing example: a fixed set of yearly events that had to be added
-  from a phone, or by a separate helper outside HomeGlow entirely.
-- Upstream idea: Apple sources reach parity with Google sources in
-  the event editor, following the platform's own rules. The source's
-  stored app password is decrypted only inside the route and sent
-  only to that source's iCloud URL (the route refuses a source whose
-  URL is not an iCloud host), writes flow through sync, and no write
-  is retried blindly: a stale etag surfaces as a 412 "changed
-  somewhere else" message. One iCloud behavior worth knowing: an
-  event UID may live in only one calendar per account, and a
-  cross-calendar copy is refused with a bare 412, so moving an event
-  between calendars is delete-then-add.
-- Touches: server/services/appleCalDAV.js (buildEventIcs,
-  mergeEventIcs, findEventResource, createEvent, updateEvent,
-  deleteEvent) + tests in server/tests/appleCalDAV.test.js,
-  server/index.js (loadWritableCalendarSource, loadAppleCredentials,
-  the three event routes), client/src/components/CalendarWidget.jsx
-  (writable-source gating, color picker Google-only).
-
 ### Wake picker: waking the idle wallpaper offers the profiles — 2026-10-30
 
 - What: the dashboard has a three-phase wake cycle. Active shows the
@@ -446,6 +403,55 @@ for this household say so and carry no upstream idea.
   the dashboard chore widget does not pattern-gate yet; only the board
   does.
 
+## Built, live test pending
+
+Built and merged with the suites green, but not yet proven against
+the live service it talks to. An entry moves to Shipped once its
+live test passes.
+
+### Apple calendar writing: iCloud sources can create, edit, and delete events — 2026-10-30
+
+- What: Apple (CalDAV) sources reach parity with Google in the event
+  editor. The source event routes (POST/PATCH/DELETE
+  /api/calendar-sources/:id/events) dispatch on source type instead of
+  refusing non-Google sources. For Apple sources, a CalDAV write side
+  beside the read path (server/services/appleCalDAV.js) creates an
+  event by PUTting a new .ics resource with a fresh UUID and
+  If-None-Match: *, and edits or deletes by first locating the event's
+  resource and etag with the same time-range REPORT sync uses,
+  matching the UID client-side, then PUT or DELETE with If-Match.
+  After a write the source syncs, exactly like the Google path, so
+  the cache stays the read model. Scope is whole events: title,
+  description, location, all-day or timed, plus an optional simple
+  RRULE (such as FREQ=YEARLY) at the API level; no per-instance
+  exceptions on recurring events. The editor treats Google and Apple
+  sources as writable; the Google event color picker stays
+  Google-only. Built in this fork and merged on main (the Apple CalDAV writing
+  commit) with the full suites green (server 705 tests, client 902,
+  including 13 new write-path tests against a mocked CalDAV server). Live test
+  pending: a live test against a throwaway iCloud calendar comes
+  before it runs against a real calendar here.
+- Why: a family on iCloud could see its calendar on the board but
+  never add to it from the board. Holidays and birthdays were the
+  standing example: a fixed set of yearly events that had to be added
+  from a phone, or by a separate helper outside HomeGlow entirely.
+- Upstream idea: Apple sources reach parity with Google sources in
+  the event editor, following the platform's own rules. The source's
+  stored app password is decrypted only inside the route and sent
+  only to that source's iCloud URL (the route refuses a source whose
+  URL is not an iCloud host), writes flow through sync, and no write
+  is retried blindly: a stale etag surfaces as a 412 "changed
+  somewhere else" message. One iCloud behavior worth knowing: an
+  event UID may live in only one calendar per account, and a
+  cross-calendar copy is refused with a bare 412, so moving an event
+  between calendars is delete-then-add.
+- Touches: server/services/appleCalDAV.js (buildEventIcs,
+  mergeEventIcs, findEventResource, createEvent, updateEvent,
+  deleteEvent) + tests in server/tests/appleCalDAV.test.js,
+  server/index.js (loadWritableCalendarSource, loadAppleCredentials,
+  the three event routes), client/src/components/CalendarWidget.jsx
+  (writable-source gating, color picker Google-only).
+
 ## Appendix: how this fork stays synced with upstream
 
 Process, not a feature: this fork stays synced with upstream on purpose
@@ -477,5 +483,5 @@ Sync rules that merge established:
 
 Nothing here right now. The Apple calendar event creation proposal
 that sat in this section was built in this fork on 2026-10-30; it is
-the first entry under Shipped, and it goes upstream as its own piece
-at share time.
+the entry under "Built, live test pending", and it goes upstream
+as its own piece at share time.
