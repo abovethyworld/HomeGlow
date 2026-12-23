@@ -39,9 +39,9 @@ for this household say so and carry no upstream idea.
   RRULE (such as FREQ=YEARLY) at the API level; no per-instance
   exceptions on recurring events. The editor treats Google and Apple
   sources as writable; the Google event color picker stays
-  Google-only. Built on the branch feat/apple-calendar-write with the
-  full suites green (server 705 tests, client 902, including 13 new
-  write-path tests against a mocked CalDAV server). A live test
+  Google-only. Built in this fork and shipped on main (the Apple CalDAV writing
+  commit) with the full suites green (server 705 tests, client 902,
+  including 13 new write-path tests against a mocked CalDAV server). A live test
   against a throwaway iCloud calendar comes before it runs against a
   real calendar here.
 - Why: a family on iCloud could see its calendar on the board but
@@ -245,8 +245,7 @@ for this household say so and carry no upstream idea.
   approximating the original presets (falling leaves, fog, light
   shafts, and a starfield for one; falling leaves and rising embers
   for the other). Shader effects (foliage sway, water flow, shine) are
-  approximated or dropped, and audio-reactive parts stay out, as the
-  scene rebuild verdict recorded.
+  approximated or dropped, and audio-reactive parts stay out.
 - Why: scene wallpapers stood still. The packages' only animated asset
   is a 160px preview that can never be a background, so the scenes
   needed a playing form of their own at display size.

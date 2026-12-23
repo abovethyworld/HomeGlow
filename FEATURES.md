@@ -2,17 +2,18 @@
 
 This repository is a fork of [jherforth/HomeGlow](https://github.com/jherforth/HomeGlow), kept by decision on Dec 23, 2026.
 
-The upstream project's code and README are untouched and remain upstream's. This file only indexes the fork and its own additions.
+The upstream project's README is untouched and remains upstream's. The fork's own code changes do reach into the upstream trees: files under `client/` and `server/` were changed for the features recorded in `FORK_CHANGES.md` (42 files in those two trees differ from the upstream merge-base, including `client/src/pages/FamilyBoard.jsx`, `server/services/appleCalDAV.js`, and the fork's migrations 37 to 41 in `server/migrations/`). This file indexes the fork and its own additions.
 
 ## Layout
 
-- `client/` — upstream frontend
-- `server/` — upstream backend
+- `client/` — upstream frontend, with the fork changes recorded in `FORK_CHANGES.md`
+- `server/` — upstream backend, with the fork changes recorded in `FORK_CHANGES.md`
 - `plugins/` — plugins
 - `docs/` — upstream documentation
 - `proxmox/` — deployment helpers
 - `screenshots/` — project screenshots
 - `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE` — upstream project files, unchanged
+- `client/` and `server/` files listed in `FORK_CHANGES.md` — upstream files changed by this fork; every such change is recorded there
 
 ## Our additions
 
@@ -20,7 +21,7 @@ The upstream project's code and README are untouched and remain upstream's. This
 - `FEATURES.md` — this index.
 - `tools/check-structure.sh` — structure guard (below).
 
-Everything else in this repository is upstream HomeGlow.
+Everything else in this repository is upstream HomeGlow, apart from the `client/` and `server/` changes recorded in `FORK_CHANGES.md`.
 
 ## Structure guard
 
